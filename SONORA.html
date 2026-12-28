@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SONORA</title>
+<style>
+:root{--bg:#09090d;--panel:#15151d;--panel2:#1d1d27;--text:#f5f4fa;--muted:#9695a5;--accent:#a78bfa;--line:#2b2937}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:95px}
+header{padding:22px 20px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#09090df2;backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid #ffffff0d}
+.logo{font-weight:900;letter-spacing:3px;font-size:22px}.beta{font-size:10px;color:var(--accent);border:1px solid #a78bfa66;padding:5px 8px;border-radius:20px;letter-spacing:1px}
+main{max-width:700px;margin:auto;padding:20px}.page{display:none}.page.active{display:block}
+h1{font-size:29px;margin:10px 0 8px}h2{font-size:19px;margin:25px 0 12px}.muted{color:var(--muted);line-height:1.5}.hero{background:linear-gradient(135deg,#242039,#171522 70%);padding:23px;border-radius:22px;border:1px solid #ffffff12;margin:10px 0 22px}
+button{font:inherit;cursor:pointer;border:0;color:var(--text)}.primary{background:var(--accent);color:#151020;font-weight:800;padding:13px 17px;border-radius:13px}.secondary{background:var(--panel2);padding:12px 15px;border-radius:12px;border:1px solid var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.project,.soundrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.project small,.soundrow small{display:block;color:var(--muted);margin-top:5px}
+.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#111118f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}
+.nav button{background:transparent;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:62px;padding:7px 4px;border-radius:12px}
+.nav button .ico{font-size:20px}.nav button.active{color:var(--accent);background:#a78bfa18}
+input[type=text]{width:100%;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;margin:9px 0 14px}
+input[type=file]{display:none}.upload{display:inline-block;background:var(--panel2);padding:12px 15px;border:1px dashed #77718f;border-radius:12px;margin:8px 0;cursor:pointer}
+.pill{display:inline-block;background:#a78bfa20;color:var(--accent);padding:7px 10px;border-radius:20px;font-size:12px;margin:4px}
+.track{padding:13px;background:var(--panel2);border-radius:12px;margin:10px 0}.trackhead{display:flex;justify-content:space-between;align-items:center}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#292536;color:white;padding:11px 16px;border-radius:12px;display:none;z-index:20;box-shadow:0 8px 30px #0008}
+</style>
+</head>
+<body>
+<header><div class="logo">SONORA</div><div class="beta">STUDIO BETA</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><span class="pill">YOUR MUSIC SPACE</span><h1>Crée sans limites.</h1><p class="muted">Ton espace pour enregistrer, organiser et construire tes morceaux.</p><button class="primary" data-go="studio">＋ Nouveau projet</button></div>
+ <h2>Projets récents</h2><div id="projects"></div>
+</section>
+<section id="studio" class="page">
+ <h1>Studio</h1><p class="muted">Un espace simple pour commencer ton morceau.</p>
+ <div class="panel"><label class="muted">Nom du projet</label><input id="projectName" type="text" value="Nouveau morceau"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="playBtn">▶ Play</button><button class="secondary" id="stopBtn">■ Stop</button><button class="secondary" id="saveProject">Sauvegarder</button></div></div>
+ <h2>Pistes</h2><div id="tracks"><p class="muted">Aucune piste pour le moment.</p></div>
+ <label class="upload" for="audioInput">＋ Importer un fichier audio</label><input id="audioInput" type="file" accept="audio/*">
+ <button class="secondary" id="addTrack">＋ Ajouter une piste vide</button>
+ <p class="muted" style="font-size:12px">Version beta : les fichiers audio importés sont lus pendant cette session, mais ne sont pas encore conservés après fermeture.</p>
+</section>
+<section id="sounds" class="page">
+ <h1>Sounds</h1><p class="muted">Ta bibliothèque de sons.</p>
+ <div class="panel"><h2 style="margin-top:0">Explorer les catégories</h2><div id="categories"><button class="pill" data-category="Drum kits">Drum kits</button><button class="pill" data-category="Keys">Keys</button><button class="pill" data-category="Atmospheres">Atmospheres</button><button class="pill" data-category="Instruments">Instruments</button></div><p id="categoryInfo" class="muted">Choisis une catégorie pour explorer tes sons.</p></div>
+ <h2>Ma bibliothèque</h2><p class="muted">Importe tes propres fichiers audio pour les retrouver ici.</p>
+ <label class="upload" for="soundInput">＋ Ajouter des sons</label><input id="soundInput" type="file" accept="audio/*" multiple>
+ <div id="soundList"></div>
+</section>
+<section id="profile" class="page">
+ <h1>Profile</h1><p class="muted">Ton identité de créateur sur SONORA.</p>
+ <div class="panel"><div style="font-size:48px">◉</div><h2 style="margin:8px 0">Mon profil</h2><label class="muted" for="profileName">Nom affiché</label><input id="profileName" type="text" placeholder="Music Creator"><button class="primary" id="saveProfile">Enregistrer le profil</button></div>
+ <div class="panel"><div class="muted">Statistiques</div><h2 id="projectCount">0 projet</h2><p class="muted">SONORA 0.3 Beta · Stockage local sur cet appareil</p></div>
+ <div class="panel"><h2 style="margin-top:0">À propos</h2><p class="muted">SONORA est ton espace de création musicale. Cette version fonctionne localement dans ton navigateur et ne nécessite pas de compte.</p></div>
+</section>
+</main>
+<nav class="nav" aria-label="Navigation principale">
+ <button class="active" data-go="home"><span class="ico">⌂</span>Home</button>
+ <button data-go="studio"><span class="ico">▤</span>Studio</button>
+ <button data-go="sounds"><span class="ico">♫</span>Sounds</button>
+ <button data-go="profile"><span class="ico">◉</span>Profile</button>
+</nav>
+<div id="toast"></div>
+<script>
+(function(){
+ const pages=['home','studio','sounds','profile'];
+ const $=id=>document.getElementById(id);
+ function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.display='none',2100)}
+ function go(name){
+   if(!pages.includes(name)) return;
+   pages.forEach(p=>$(p).classList.toggle('active',p===name));
+   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===name));
+   window.scrollTo({top:0,behavior:'instant'});
+   if(name==='profile') refreshProfile();
+   if(name==='home') renderProjects();
+ }
+ document.addEventListener('click',e=>{
+   const nav=e.target.closest('[data-go]');
+   if(nav){e.preventDefault();go(nav.dataset.go);return}
+   const cat=e.target.closest('[data-category]');
+   if(cat){$('categoryInfo').textContent=cat.dataset.category+' : ajoute tes propres fichiers audio dans ta bibliothèque.';return}
+   const del=e.target.closest('[data-delete-sound]');
+   if(del){sounds.splice(Number(del.dataset.deleteSound),1);saveSounds();renderSounds()}
+ });
+ let projects=JSON.parse(localStorage.getItem('sonoraProjects')||'[]');
+ let sounds=JSON.parse(localStorage.getItem('sonoraLibrary')||'[]');
+ function renderProjects(){
+   $('projects').innerHTML=projects.length?projects.map((p,i)=>`<div class="panel project"><div><strong>${escapeHtml(p.name)}</strong><small>Projet ${i+1}</small></div><button class="secondary" data-open-project="${i}">Ouvrir</button></div>`).join(''):'<div class="panel muted">Aucun projet pour le moment. Lance ton premier morceau.</div>';
+   $('projectCount').textContent=projects.length+' projet'+(projects.length>1?'s':'');
+ }
+ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-open-project]');if(b){$('projectName').value=projects[Number(b.dataset.openProject)].name;go('studio')}});
+ function refreshProfile(){$('profileName').value=localStorage.getItem('sonoraProfileName')||'Music Creator';renderProjects()}
+ $('saveProfile').addEventListener('click',()=>{localStorage.setItem('sonoraProfileName',$('profileName').value.trim()||'Music Creator');toast('Profil enregistré')});
+ $('saveProject').addEventListener('click',()=>{const name=$('projectName').value.trim()||'Nouveau morceau';projects.unshift({name,updated:Date.now()});projects=projects.slice(0,20);localStorage.setItem('sonoraProjects',JSON.stringify(projects));renderProjects();toast('Projet sauvegardé')});
+ let tracks=[],currentAudio=null;
+ function renderTracks(){$('tracks').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="track"><div class="trackhead"><strong>${escapeHtml(t.name)}</strong><button class="secondary" data-remove-track="${i}">Supprimer</button></div><small class="muted">${t.file?'Audio importé':'Piste vide'}</small></div>`).join(''):'<p class="muted">Aucune piste pour le moment.</p>'}
+ $('addTrack').addEventListener('click',()=>{tracks.push({name:'Piste '+(tracks.length+1),file:false});renderTracks();toast('Piste ajoutée')});
+ $('audioInput').addEventListener('change',e=>{Array.from(e.target.files||[]).forEach(f=>{tracks.push({name:f.name,file:true,url:URL.createObjectURL(f)});});renderTracks();toast('Audio importé');e.target.value=''});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-remove-track]');if(b){const t=tracks.splice(Number(b.dataset.removeTrack),1)[0];if(t.url)URL.revokeObjectURL(t.url);renderTracks()}});
+ $('playBtn').addEventListener('click',()=>{const t=tracks.find(x=>x.url);if(!t){toast('Importe un fichier audio pour lancer la lecture');return}if(currentAudio)currentAudio.pause();currentAudio=new Audio(t.url);currentAudio.play().then(()=>toast('Lecture en cours')).catch(()=>toast('Lecture impossible pour ce fichier'))});
+ $('stopBtn').addEventListener('click',()=>{if(currentAudio){currentAudio.pause();currentAudio.currentTime=0}toast('Lecture arrêtée')});
+ function saveSounds(){localStorage.setItem('sonoraLibrary',JSON.stringify(sounds))}
+ function renderSounds(){$('soundList').innerHTML=sounds.length?sounds.map((s,i)=>`<div class="panel soundrow"><div><strong>${escapeHtml(s.name)}</strong><small>${s.size}</small></div><button class="secondary" data-delete-sound="${i}">Retirer</button></div>`).join(''):'<div class="panel muted">Ta bibliothèque est vide.</div>'}
+ $('soundInput').addEventListener('change',e=>{Array.from(e.target.files||[]).forEach(f=>sounds.push({name:f.name,size:(f.size/1024/1024).toFixed(2)+' MB'}));saveSounds();renderSounds();toast('Sons ajoutés à la bibliothèque');e.target.value=''});
+ renderProjects();renderTracks();renderSounds();refreshProfile();
+})();
+</script>
+</body>
+</html>
