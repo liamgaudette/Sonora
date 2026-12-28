@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SONORA</title>
+<style>
+:root{--bg:#09090d;--panel:#15151d;--panel2:#1d1d27;--text:#f5f4fa;--muted:#9695a5;--accent:#a78bfa;--line:#2b2937}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:95px}
+header{padding:22px 20px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#09090df2;backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid #ffffff0d}
+.logo{font-weight:900;letter-spacing:3px;font-size:22px}.beta{font-size:10px;color:var(--accent);border:1px solid #a78bfa66;padding:5px 8px;border-radius:20px;letter-spacing:1px}
+main{max-width:700px;margin:auto;padding:20px}.page{display:none}.page.active{display:block}
+h1{font-size:29px;margin:10px 0 8px}h2{font-size:19px;margin:25px 0 12px}.muted{color:var(--muted);line-height:1.5}.hero{background:linear-gradient(135deg,#242039,#171522 70%);padding:23px;border-radius:22px;border:1px solid #ffffff12;margin:10px 0 22px}
+button{font:inherit;cursor:pointer;border:0;color:var(--text)}.primary{background:var(--accent);color:#151020;font-weight:800;padding:13px 17px;border-radius:13px}.secondary{background:var(--panel2);padding:12px 15px;border-radius:12px;border:1px solid var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.project,.soundrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.project small,.soundrow small{display:block;color:var(--muted);margin-top:5px}
+.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#111118f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(18px)}
+.nav button{background:transparent;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:62px;padding:7px 4px;border-radius:12px}
+.nav button .ico{font-size:20px}.nav button.active{color:var(--accent);background:#a78bfa18}
+input[type=text]{width:100%;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;margin:9px 0 14px}
+input[type=file]{display:none}.upload{display:inline-block;background:var(--panel2);padding:12px 15px;border:1px dashed #77718f;border-radius:12px;margin:8px 0;cursor:pointer}
+.pill{display:inline-block;background:#a78bfa20;color:var(--accent);padding:7px 10px;border-radius:20px;font-size:12px;margin:4px}
+.track{padding:13px;background:var(--panel2);border-radius:12px;margin:10px 0}.trackhead{display:flex;justify-content:space-between;align-items:center}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#292536;color:white;padding:11px 16px;border-radius:12px;display:none;z-index:20;box-shadow:0 8px 30px #0008}
+
+.dawTransport,.dawTools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.dawTransport button{background:#242330;border:1px solid #393646;border-radius:11px;padding:11px 14px;color:#fff}.dawTransport #playBtn{background:#a78bfa;color:#171020;font-weight:800}.dawTransport #timeReadout{font-variant-numeric:tabular-nums;background:#050508;padding:11px;border-radius:10px;font-weight:700}.timelineShell{border:1px solid #302d3b;border-radius:14px;overflow:hidden;background:#101017;margin-top:12px}.timelineHead{display:flex;justify-content:space-between;padding:11px;background:#191821;color:#aaa;font-size:11px;letter-spacing:1px}.timelineScroll{overflow-x:auto;position:relative;touch-action:pan-x}.ruler{height:32px;position:relative;background:#191821;border-bottom:1px solid #333;min-width:900px}.tick{position:absolute;top:0;height:100%;border-left:1px solid #484454;padding:8px 0 0 5px;font-size:10px;color:#aaa}.trackRow{display:flex;min-height:88px;border-bottom:1px solid #302d3b}.trackInfo{width:112px;flex:0 0 112px;padding:9px;background:#191821;border-right:1px solid #302d3b}.trackName{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px}.trackBtns{display:flex;gap:4px}.trackBtns button{background:#302d3b;color:white;border-radius:5px;padding:4px 6px;font-size:10px}.trackInfo input{width:75px;accent-color:#a78bfa;margin-top:7px}.trackLane{position:relative;min-width:900px;flex:1;background-image:linear-gradient(to right,#302d3b 1px,transparent 1px);background-size:60px 100%}.clip{position:absolute;top:12px;height:62px;min-width:40px;background:linear-gradient(135deg,#7959c8,#49317e);border:1px solid #b69af9;border-radius:8px;overflow:hidden;touch-action:pan-y;user-select:none}.clipTitle{font-size:10px;font-weight:700;padding:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.wave{display:flex;align-items:center;gap:2px;padding:0 6px;height:27px;pointer-events:none}.wave i{width:3px;min-width:2px;background:#e5dcff;border-radius:4px}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#ff7584;z-index:4;pointer-events:none}.playhead:before{content:"";position:absolute;top:0;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #ff7584}#emptyTimeline{padding:20px;text-align:center;color:#999;font-size:12px}.smallNote{font-size:11px;color:#999;line-height:1.5}
+</style>
+</head>
+<body>
+<header><div class="logo">SONORA</div><div class="beta">STUDIO BETA</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><span class="pill">YOUR MUSIC SPACE</span><h1>Crée sans limites.</h1><p class="muted">Ton espace pour enregistrer, organiser et construire tes morceaux.</p><button class="primary" data-go="studio">＋ Nouveau projet</button></div>
+ <h2>Projets récents</h2><div id="projects"></div>
+</section>
+<section id="studio" class="page">
+ <h1>Studio</h1><p class="muted">Session multipiste · SONORA 0.4</p>
+ <input id="projectName" type="text" value="Nouveau morceau" aria-label="Nom du projet">
+ <div class="dawTransport"><button id="stopBtn">■</button><button id="playBtn">▶ Play</button><button id="pauseBtn">Ⅱ Pause</button><span id="timeReadout">00:00.0</span></div>
+ <div class="dawTools"><label class="upload" for="audioInput">＋ Importer audio</label><input id="audioInput" type="file" accept="audio/*" multiple><button class="secondary" id="addTrack">＋ Piste vide</button><button class="secondary" id="saveProject">Sauvegarder</button></div>
+ <div class="timelineShell"><div class="timelineHead">PISTES & TIMELINE <span id="trackCount">0 piste</span></div><div class="timelineScroll" id="timelineScroll"><div class="ruler" id="ruler"></div><div id="trackRows"></div><div id="emptyTimeline">Importe un audio ou ajoute une piste pour commencer.</div></div></div>
+ <p class="smallNote">Fais glisser les clips horizontalement pour les déplacer. Fais défiler la timeline sur le côté pour voir la suite. Les fichiers audio ne sont pas encore conservés après fermeture.</p>
+</section>
+<section id="sounds" class="page">
+ <h1>Sounds</h1><p class="muted">Ta bibliothèque de sons.</p>
+ <div class="panel"><h2 style="margin-top:0">Explorer les catégories</h2><div id="categories"><button class="pill" data-category="Drum kits">Drum kits</button><button class="pill" data-category="Keys">Keys</button><button class="pill" data-category="Atmospheres">Atmospheres</button><button class="pill" data-category="Instruments">Instruments</button></div><p id="categoryInfo" class="muted">Choisis une catégorie pour explorer tes sons.</p></div>
+ <h2>Ma bibliothèque</h2><p class="muted">Importe tes propres fichiers audio pour les retrouver ici.</p>
+ <label class="upload" for="soundInput">＋ Ajouter des sons</label><input id="soundInput" type="file" accept="audio/*" multiple>
+ <div id="soundList"></div>
+</section>
+<section id="profile" class="page">
+ <h1>Profile</h1><p class="muted">Ton identité de créateur sur SONORA.</p>
+ <div class="panel"><div style="font-size:48px">◉</div><h2 style="margin:8px 0">Mon profil</h2><label class="muted" for="profileName">Nom affiché</label><input id="profileName" type="text" placeholder="Music Creator"><button class="primary" id="saveProfile">Enregistrer le profil</button></div>
+ <div class="panel"><div class="muted">Statistiques</div><h2 id="projectCount">0 projet</h2><p class="muted">SONORA 0.3 Beta · Stockage local sur cet appareil</p></div>
+ <div class="panel"><h2 style="margin-top:0">À propos</h2><p class="muted">SONORA est ton espace de création musicale. Cette version fonctionne localement dans ton navigateur et ne nécessite pas de compte.</p></div>
+</section>
+</main>
+<nav class="nav" aria-label="Navigation principale">
+ <button class="active" data-go="home"><span class="ico">⌂</span>Home</button>
+ <button data-go="studio"><span class="ico">▤</span>Studio</button>
+ <button data-go="sounds"><span class="ico">♫</span>Sounds</button>
+ <button data-go="profile"><span class="ico">◉</span>Profile</button>
+</nav>
+<div id="toast"></div>
+<script>
+(function(){
+ const pages=['home','studio','sounds','profile'];
+ const $=id=>document.getElementById(id);
+ function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>t.style.display='none',2100)}
+ function go(name){
+   if(!pages.includes(name)) return;
+   pages.forEach(p=>$(p).classList.toggle('active',p===name));
+   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===name));
+   window.scrollTo({top:0,behavior:'instant'});
+   if(name==='profile') refreshProfile();
+   if(name==='home') renderProjects();
+ }
+ document.addEventListener('click',e=>{
+   const nav=e.target.closest('[data-go]');
+   if(nav){e.preventDefault();go(nav.dataset.go);return}
+   const cat=e.target.closest('[data-category]');
+   if(cat){$('categoryInfo').textContent=cat.dataset.category+' : ajoute tes propres fichiers audio dans ta bibliothèque.';return}
+   const del=e.target.closest('[data-delete-sound]');
+   if(del){sounds.splice(Number(del.dataset.deleteSound),1);saveSounds();renderSounds()}
+ });
+ let projects=JSON.parse(localStorage.getItem('sonoraProjects')||'[]');
+ let sounds=JSON.parse(localStorage.getItem('sonoraLibrary')||'[]');
+ function renderProjects(){
+   $('projects').innerHTML=projects.length?projects.map((p,i)=>`<div class="panel project"><div><strong>${escapeHtml(p.name)}</strong><small>Projet ${i+1}</small></div><button class="secondary" data-open-project="${i}">Ouvrir</button></div>`).join(''):'<div class="panel muted">Aucun projet pour le moment. Lance ton premier morceau.</div>';
+   $('projectCount').textContent=projects.length+' projet'+(projects.length>1?'s':'');
+ }
+ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-open-project]');if(b){$('projectName').value=projects[Number(b.dataset.openProject)].name;go('studio')}});
+ function refreshProfile(){$('profileName').value=localStorage.getItem('sonoraProfileName')||'Music Creator';renderProjects()}
+ $('saveProfile').addEventListener('click',()=>{localStorage.setItem('sonoraProfileName',$('profileName').value.trim()||'Music Creator');toast('Profil enregistré')});
+ $('saveProject').addEventListener('click',()=>{const name=$('projectName').value.trim()||'Nouveau morceau';projects.unshift({name,updated:Date.now()});projects=projects.slice(0,20);localStorage.setItem('sonoraProjects',JSON.stringify(projects));renderProjects();toast('Projet sauvegardé')});
+ let tracks=[],currentAudio=null;
+ function renderTracks(){$('tracks').innerHTML=tracks.length?tracks.map((t,i)=>`<div class="track"><div class="trackhead"><strong>${escapeHtml(t.name)}</strong><button class="secondary" data-remove-track="${i}">Supprimer</button></div><small class="muted">${t.file?'Audio importé':'Piste vide'}</small></div>`).join(''):'<p class="muted">Aucune piste pour le moment.</p>'}
+ $('addTrack').addEventListener('click',()=>{tracks.push({name:'Piste '+(tracks.length+1),file:false});renderTracks();toast('Piste ajoutée')});
+ $('audioInput').addEventListener('change',e=>{Array.from(e.target.files||[]).forEach(f=>{tracks.push({name:f.name,file:true,url:URL.createObjectURL(f)});});renderTracks();toast('Audio importé');e.target.value=''});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-remove-track]');if(b){const t=tracks.splice(Number(b.dataset.removeTrack),1)[0];if(t.url)URL.revokeObjectURL(t.url);renderTracks()}});
+ $('playBtn').addEventListener('click',()=>{const t=tracks.find(x=>x.url);if(!t){toast('Importe un fichier audio pour lancer la lecture');return}if(currentAudio)currentAudio.pause();currentAudio=new Audio(t.url);currentAudio.play().then(()=>toast('Lecture en cours')).catch(()=>toast('Lecture impossible pour ce fichier'))});
+ $('stopBtn').addEventListener('click',()=>{if(currentAudio){currentAudio.pause();currentAudio.currentTime=0}toast('Lecture arrêtée')});
+ function saveSounds(){localStorage.setItem('sonoraLibrary',JSON.stringify(sounds))}
+ function renderSounds(){$('soundList').innerHTML=sounds.length?sounds.map((s,i)=>`<div class="panel soundrow"><div><strong>${escapeHtml(s.name)}</strong><small>${s.size}</small></div><button class="secondary" data-delete-sound="${i}">Retirer</button></div>`).join(''):'<div class="panel muted">Ta bibliothèque est vide.</div>'}
+ $('soundInput').addEventListener('change',e=>{Array.from(e.target.files||[]).forEach(f=>sounds.push({name:f.name,size:(f.size/1024/1024).toFixed(2)+' MB'}));saveSounds();renderSounds();toast('Sons ajoutés à la bibliothèque');e.target.value=''});
+ renderProjects();renderTracks();renderSounds();refreshProfile();
+// SONORA 0.4 multipiste audio engine
+let dawTracks=[],dawCtx=null,dawPlaying=false,dawPos=0,dawStarted=0,dawRAF=0;
+const PX=60,STEP=2;
+function audioContext(){if(!dawCtx)dawCtx=new (window.AudioContext||window.webkitAudioContext)();if(dawCtx.state==='suspended')dawCtx.resume();return dawCtx}
+function dawNow(){return dawPlaying?dawPos+(performance.now()-dawStarted)/1000:dawPos}
+function dawFormat(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0')}
+function dawDuration(){return Math.max(60,...dawTracks.flatMap(t=>t.clips.map(c=>c.start+c.buffer.duration+4)))}
+function dawStopSources(){dawTracks.forEach(t=>(t.sources||[]).forEach(x=>{try{x.stop()}catch(e){}}))}
+function dawSetPos(t){dawPos=Math.max(0,t);document.getElementById('timeReadout').textContent=dawFormat(dawPos);dawDrawHead()}
+function dawDrawHead(){document.querySelectorAll('.playhead').forEach(x=>x.remove());let x=dawPos*PX/STEP;document.querySelectorAll('.trackLane').forEach(l=>{let h=document.createElement('div');h.className='playhead';h.style.left=x+'px';l.appendChild(h)})}
+function dawPause(){if(!dawPlaying)return;dawPos=dawNow();dawPlaying=false;cancelAnimationFrame(dawRAF);dawStopSources();dawSetPos(dawPos)}
+function dawStop(){dawPlaying=false;cancelAnimationFrame(dawRAF);dawStopSources();dawSetPos(0)}
+async function dawPlay(){if(dawPlaying)return;try{let ac=audioContext();await ac.resume();dawStopSources();let now=ac.currentTime;dawTracks.forEach(t=>{t.sources=[];if(t.mute)return;t.clips.forEach(c=>{let end=c.start+c.buffer.duration;if(end<=dawPos)return;let src=ac.createBufferSource(),g=ac.createGain();src.buffer=c.buffer;g.gain.value=t.volume/100;src.connect(g).connect(ac.destination);let offset=Math.max(0,dawPos-c.start),when=now+Math.max(0,c.start-dawPos);src.start(when,offset);t.sources.push(src)})});dawStarted=performance.now();dawPlaying=true;function tick(){if(!dawPlaying)return;dawPos=dawNow();document.getElementById('timeReadout').textContent=dawFormat(dawPos);dawDrawHead();if(dawPos>=dawDuration()){dawStop();return}dawRAF=requestAnimationFrame(tick)}dawRAF=requestAnimationFrame(tick)}catch(e){toast('Impossible de lancer la lecture. Réessaie.')}}
+function dawAddTrack(name){dawTracks.push({name:name||'Piste '+(dawTracks.length+1),clips:[],volume:85,mute:false,sources:[]});dawRender();}
+function dawRender(){let total=Math.max(900,dawDuration()*PX/STEP+120),r=document.getElementById('ruler');r.style.width=total+'px';r.innerHTML='';for(let n=0;n<=dawDuration();n+=STEP){let t=document.createElement('div');t.className='tick';t.style.left=n*PX/STEP+'px';t.textContent=dawFormat(n);r.appendChild(t)}let rows=document.getElementById('trackRows');rows.innerHTML='';document.getElementById('emptyTimeline').style.display=dawTracks.length?'none':'block';document.getElementById('trackCount').textContent=dawTracks.length+' piste'+(dawTracks.length>1?'s':'');dawTracks.forEach((tr,i)=>{let row=document.createElement('div');row.className='trackRow';let info=document.createElement('div');info.className='trackInfo';info.innerHTML='<div class="trackName">'+String(tr.name).replace(/[&<>]/g,'')+'</div><div class="trackBtns"><button data-daw-mute="'+i+'">'+(tr.mute?'UNMUTE':'M')+'</button><button data-daw-del="'+i+'">×</button></div><input aria-label="Volume piste" type="range" min="0" max="100" value="'+tr.volume+'" data-daw-vol="'+i+'">';let lane=document.createElement('div');lane.className='trackLane';lane.style.width=total+'px';tr.clips.forEach(c=>{let clip=document.createElement('div');clip.className='clip';clip.dataset.dawClip=c.id;clip.style.left=c.start*PX/STEP+'px';clip.style.width=Math.max(42,c.buffer.duration*PX/STEP)+'px';let bars='';for(let j=0;j<30;j++)bars+='<i style="height:'+(5+Math.abs(Math.sin(j*2.2)*Math.cos(j*.5))*17)+'px"></i>';clip.innerHTML='<div class="clipTitle">'+String(c.name).replace(/[&<>]/g,'')+'</div><div class="wave">'+bars+'</div>';lane.appendChild(clip)});row.append(info,lane);rows.appendChild(row)});dawDrawHead()}
+document.getElementById('playBtn').onclick=dawPlay;document.getElementById('pauseBtn').onclick=dawPause;document.getElementById('stopBtn').onclick=dawStop;document.getElementById('addTrack').onclick=()=>{dawAddTrack();toast('Piste ajoutée')};
+document.getElementById('audioInput').onchange=async e=>{let fs=[...e.target.files];try{let ac=audioContext();for(let f of fs){let tr=dawTracks[dawTracks.length-1];if(!tr||tr.clips.length){dawAddTrack(f.name.replace(/\.[^.]+$/,''));tr=dawTracks[dawTracks.length-1]}toast('Import de '+f.name+'…');let buf=await ac.decodeAudioData(await f.arrayBuffer());tr.clips.push({id:'clip'+Date.now()+Math.random(),name:f.name,buffer:buf,start:0})}dawRender();toast(fs.length+' audio importé(s)')}catch(err){toast('Fichier audio illisible ou format non pris en charge')}e.target.value=''};
+document.getElementById('trackRows').addEventListener('input',e=>{let i=e.target.dataset.dawVol;if(i!==undefined){dawTracks[+i].volume=+e.target.value;if(dawPlaying){dawPause();dawPlay()}}});document.getElementById('trackRows').addEventListener('click',e=>{let m=e.target.closest('[data-daw-mute]'),d=e.target.closest('[data-daw-del]');if(m){let t=dawTracks[+m.dataset.dawMute];t.mute=!t.mute;dawRender();if(dawPlaying){dawPause();dawPlay()}}if(d){dawTracks.splice(+d.dataset.dawDel,1);dawRender()}});
+let dawDrag=null;document.getElementById('trackRows').addEventListener('pointerdown',e=>{let el=e.target.closest('.clip');if(!el)return;let tr=dawTracks.find(t=>t.clips.some(c=>c.id===el.dataset.dawClip)),c=tr&&tr.clips.find(c=>c.id===el.dataset.dawClip);if(c){dawDrag={c,x:e.clientX,origin:c.start};el.setPointerCapture(e.pointerId)}});document.getElementById('trackRows').addEventListener('pointermove',e=>{if(!dawDrag)return;dawDrag.c.start=Math.max(0,Math.round((dawDrag.origin+(e.clientX-dawDrag.x)*STEP/PX)*10)/10);let el=document.querySelector('[data-daw-clip="'+dawDrag.c.id+'"]');if(el)el.style.left=dawDrag.c.start*PX/STEP+'px'});document.getElementById('trackRows').addEventListener('pointerup',()=>{if(dawDrag){dawDrag=null;dawRender();if(dawPlaying){dawPause();dawPlay()}}});document.getElementById('trackRows').addEventListener('pointercancel',()=>{dawDrag=null;dawRender()});
+document.getElementById('saveProject').onclick=()=>{let name=document.getElementById('projectName').value.trim()||'Nouveau morceau';projects.unshift({name,updated:Date.now()});projects=projects.slice(0,20);localStorage.setItem('sonoraProjects',JSON.stringify(projects));renderProjects();toast('Projet sauvegardé. Les fichiers audio ne sont pas encore conservés après fermeture.')};
+dawRender();
+
+})();
+</script>
+</body>
+</html>
